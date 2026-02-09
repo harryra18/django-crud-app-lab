@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ object.title }}</h2>
+<p>Author: {{ object.author }}</p>
+<p>Bought: {{ object.bought_date }}</p>
+<p>Rating: {{ object.get_rating_display }}</p>
+
+<a href="{% url 'books_update' object.id %}">Edit</a>
+<a href="{% url 'books_delete' object.id %}">Delete</a>
+{% endblock %}
