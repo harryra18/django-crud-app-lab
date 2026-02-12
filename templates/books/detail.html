@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
 <h2>{{ object.title }}</h2>
+{% if object.cover_url %}
+  <img src="{{ object.cover_url }}" width="200">
+{% endif %}
 <p>Author: {{ object.author }}</p>
 <p>Bought: {{ object.bought_date }}</p>
 <p>Rating: {{ object.get_rating_display }}</p>

@@ -20,7 +20,7 @@ class BookDetail(DetailView):
 
 class BookCreate(CreateView):
     model = Book
-    fields = ['title', 'author', 'bought_date', 'rating']
+    fields = ['title', 'author', 'bought_date', 'rating','cover_url']
     template_name = 'books/book_form.html'
 
 class BookUpdate(UpdateView):

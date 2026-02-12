@@ -14,6 +14,7 @@ class Book(models.Model):
     author = models.CharField(max_length=100)
     bought_date = models.DateField()
     rating = models.IntegerField(choices=RATINGS)
+    cover_url = models.URLField(blank=True, null=True)
 
     def __str__(self):
         return self.title

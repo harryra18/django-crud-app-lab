@@ -3,6 +3,75 @@
 <form method="POST">
   {% csrf_token %}
   {{ form.as_p }}
+ <input type="hidden" name="cover_url" id="cover-url-input">
+  <div id="cover-preview" style="margin: 1rem 0;">
+    <p><strong>Cover Preview (from Open Library):</strong></p>
+    <img id="preview-img" src="" alt="Book cover preview" style="max-width: 200px; display: none;">
+    <p id="preview-message" style="color: #666;">Fill title and author to see a preview</p>
+  </div>
+
   <button type="submit">Save</button>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const titleInput = document.querySelector('#id_title');
+  const authorInput = document.querySelector('#id_author');
+  const previewImg = document.getElementById('preview-img');
+  const previewMessage = document.getElementById('preview-message');
+
+  function fetchCover() {
+    const title = titleInput.value.trim();
+    const author = authorInput.value.trim();
+
+    if (title.length < 3 || author.length < 2) {
+      previewImg.style.display = 'none';
+      previewMessage.textContent = 'Need more info to search for cover...';
+      return;
+    }
+
+    const query = encodeURIComponent(`${title} ${author}`);
+    const url = `https://openlibrary.org/search.json?q=${query}&fields=key,title,author_name,cover_i,isbn&limit=5`;
+
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        if (data.docs && data.docs.length > 0) {
+          let best = data.docs.find(doc => doc.cover_i) || data.docs[0];
+
+          if (best.cover_i) {
+            const coverUrl = `https://covers.openlibrary.org/b/id/${best.cover_i}-M.jpg`;
+            previewImg.src = coverUrl;
+            document.getElementById('cover-url-input').value = coverUrl;
+            previewImg.style.display = 'block';
+            previewMessage.textContent = `Found cover for: "${best.title}" by ${best.author_name?.[0] || 'Unknown'}`;
+          } else {
+            previewImg.style.display = 'none';
+            previewMessage.textContent = 'No cover found for top results.';
+          }
+        } else {
+          previewImg.style.display = 'none';
+          previewMessage.textContent = 'No matching books found.';
+        }
+      })
+      .catch(err => {
+        console.error('Open Library fetch error:', err);
+        previewMessage.textContent = 'Error searching for cover.';
+      });
+  }
+
+  let timeout;
+  function debouncedFetch() {
+    clearTimeout(timeout);
+    timeout = setTimeout(fetchCover, 600);
+  }
+
+  titleInput.addEventListener('input', debouncedFetch);
+  titleInput.addEventListener('blur', fetchCover);
+  authorInput.addEventListener('input', debouncedFetch);
+  authorInput.addEventListener('blur', fetchCover);
+});
+</script>
+  
 </form>
 {% endblock %}
